@@ -1,0 +1,155 @@
+import java.io.*;
+import java.util.*;
+
+class PartA {
+    public static void run() {
+        Scanner sc = new Scanner(System.in);
+        List<Integer> numbers = new ArrayList<>();
+        System.out.println("Enter integers separated by space (e.g., 10 20 30): ");
+        String input = sc.nextLine();
+        String[] values = input.split(" ");
+        for (String val : values) {
+            Integer num = Integer.parseInt(val.trim());
+            numbers.add(num);
+        }
+        int sum = 0;
+        for (Integer num : numbers) {
+            sum += num;
+        }
+        System.out.println("Sum of integers = " + sum);
+    }
+}
+
+class Student implements Serializable {
+    private static final long serialVersionUID = 1L;
+    int studentID;
+    String name;
+    String grade;
+
+    public Student(int id, String name, String grade) {
+        this.studentID = id;
+        this.name = name;
+        this.grade = grade;
+    }
+
+    @Override
+    public String toString() {
+        return "StudentID: " + studentID + ", Name: " + name + ", Grade: " + grade;
+    }
+}
+
+class PartB {
+    public static void run() {
+        Scanner sc = new Scanner(System.in);
+        System.out.println("Enter Student ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+        System.out.println("Enter Student Name: ");
+        String name = sc.nextLine();
+        System.out.println("Enter Student Grade: ");
+        String grade = sc.nextLine();
+        Student s = new Student(id, name, grade);
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("student.ser"))) {
+            oos.writeObject(s);
+            System.out.println("Student object serialized successfully.");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream("student.ser"))) {
+            Student deserializedStudent = (Student) ois.readObject();
+            System.out.println("Deserialized Student: " + deserializedStudent);
+        } catch (IOException | ClassNotFoundException e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+class Employee {
+    int id;
+    String name;
+    String designation;
+    double salary;
+
+    public Employee(int id, String name, String designation, double salary) {
+        this.id = id;
+        this.name = name;
+        this.designation = designation;
+        this.salary = salary;
+    }
+
+    @Override
+    public String toString() {
+        return id + " | " + name + " | " + designation + " | " + salary;
+    }
+}
+
+class PartC {
+    private static final String FILE_NAME = "employees.txt";
+    public static void run() {
+        Scanner sc = new Scanner(System.in);
+        while (true) {
+            System.out.println("\n===== Employee Management Menu =====");
+            System.out.println("1. Add Employee");
+            System.out.println("2. Display All Employees");
+            System.out.println("3. Exit");
+            System.out.print("Enter choice: ");
+            int choice = sc.nextInt();
+            sc.nextLine();
+            switch (choice) {
+                case 1:
+                    System.out.print("Enter Employee ID: ");
+                    int id = sc.nextInt();
+                    sc.nextLine();
+                    System.out.print("Enter Name: ");
+                    String name = sc.nextLine();
+                    System.out.print("Enter Designation: ");
+                    String desig = sc.nextLine();
+                    System.out.print("Enter Salary: ");
+                    double salary = sc.nextDouble();
+                    Employee emp = new Employee(id, name, desig, salary);
+                    try (BufferedWriter bw = new BufferedWriter(new FileWriter(FILE_NAME, true))) {
+                        bw.write(emp.toString());
+                        bw.newLine();
+                        System.out.println("Employee added successfully.");
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                    break;
+                case 2:
+                    try (BufferedReader br = new BufferedReader(new FileReader(FILE_NAME))) {
+                        String line;
+                        System.out.println("\n--- Employee Records ---");
+                        while ((line = br.readLine()) != null) {
+                            System.out.println(line);
+                        }
+                    } catch (IOException e) {
+                        System.out.println("No records found.");
+                    }
+                    break;
+                case 3:
+                    System.out.println("Exiting Employee Management System...");
+                    return;
+                default:
+                    System.out.println("Invalid choice! Try again.");
+            }
+        }
+    }
+}
+
+public class MainProgram {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.println("\n==== Java Programs Menu ====");
+        System.out.println("1. Part A: Sum of Integers (Autoboxing & Unboxing)");
+        System.out.println("2. Part B: Serialization & Deserialization");
+        System.out.println("3. Part C: Employee Management (File Handling)");
+        System.out.print("Choose option: ");
+        int option = sc.nextInt();
+        switch (option) {
+            case 1: PartA.run(); break;
+            case 2: PartB.run(); break;
+            case 3: PartC.run(); break;
+            default: System.out.println("Invalid option.");
+        }
+    }
+}
